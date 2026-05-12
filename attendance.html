@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>JOH Meal Attendance</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        padding: 20px;
+    }
+
+    .container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 850px;
+        margin: auto;
+        box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+        text-align: center;
+    }
+
+    input, select {
+        padding: 10px;
+        margin: 5px 0;
+        width: 100%;
+    }
+
+    /* SMALL ACTION BAR */
+    .action-bar {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 6px;
+        font-size: 12px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+    }
+
+    .add { background: #28a745; }
+    .add:hover { background: #218838; }
+
+    .export { background: #007bff; }
+    .export:hover { background: #0056b3; }
+
+    .reset { background: #dc3545; }
+    .reset:hover { background: #b52a37; }
+
+    table {
+        width: 100%;
+        margin-top: 15px;
+        border-collapse: collapse;
+    }
+
+    table, th, td {
+        border: 1px solid #ddd;
+    }
+
+    th, td {
+        padding: 8px;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    th {
+        background-color: #007bff;
+        color: white;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>JOH Meal Attendance</h2>
+
+    <input type="text" id="name" placeholder="Enter Name">
+
+    <select id="meal">
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Dinner">Dinner</option>
+    </select>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-bar">
+        <button class="btn add" onclick="addAttendance()">Add</button>
+        <button class="btn export" onclick="exportToExcel()">Export</button>
+        <button class="btn reset" onclick="resetTable()">Reset</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Meal</th>
+                <th>Date</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody id="attendanceTable"></tbody>
+    </table>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+function addAttendance() {
+    let name = document.getElementById("name").value;
+    let meal = document.getElementById("meal").value;
+
+    if (name.trim() === "") {
+        alert("Please enter a name");
+        return;
+    }
+
+    let now = new Date();
+    let date = now.toLocaleDateString();
+    let time = now.toLocaleTimeString();
+
+    let table = document.getElementById("attendanceTable");
+    let row = table.insertRow();
+
+    row.insertCell(0).innerHTML = name;
+    row.insertCell(1).innerHTML = meal;
+    row.insertCell(2).innerHTML = date;
+    row.insertCell(3).innerHTML = time;
+
+    document.getElementById("name").value = "";
+}
+
+function resetTable() {
+    if (confirm("Clear all attendance records?")) {
+        document.getElementById("attendanceTable").innerHTML = "";
+    }
+}
+
+function exportToExcel() {
+    let table = document.getElementById("attendanceTable");
+
+    let data = [["Name", "Meal", "Date", "Time"]];
+
+    for (let row of table.rows) {
+        let rowData = [];
+        for (let cell of row.cells) {
+            rowData.push(cell.innerText);
+        }
+        data.push(rowData);
+    }
+
+    let worksheet = XLSX.utils.aoa_to_sheet(data);
+    let workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "JOH Attendance");
+
+    XLSX.writeFile(workbook, "JOH_Attendance.xlsx");
+}
+</script>
+
+</body>
+</html>
